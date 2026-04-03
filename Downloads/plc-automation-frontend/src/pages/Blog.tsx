@@ -35,7 +35,7 @@ export default function Blog() {
   useEffect(() => {
     let isMounted = true;
 
-      getBlogs({ search: "", categories: [] }, { page: 1, per_page: 10 })
+      getBlogs({ search: "", categories: [] }, { page: 1, per_page: 100 })
       .then((response) => {
         if (!isMounted) {
           return;

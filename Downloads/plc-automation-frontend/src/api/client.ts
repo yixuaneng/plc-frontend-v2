@@ -2,7 +2,7 @@ import type { ApiRequestOptions, QueryParams } from "./types";
 
 
 
-const DEFAULT_BASE_URL = "http://localhost:8000";
+const DEFAULT_BASE_URL = "http://localhost:8000/api";
 const DEFAULT_LANG = "en";
 const DEFAULT_COUNTRY = "SG";
 
@@ -57,6 +57,7 @@ function toUrl(path: string, query?: RequestConfig["query"]) {
 
 function buildHeaders(options: RequestConfig) {
   const headers = new Headers();
+  // headers.set("Accept", "application/json");
   headers.set("lang", options.lang ?? DEFAULT_LANG);
   headers.set("country", options.country ?? DEFAULT_COUNTRY);
 
@@ -92,7 +93,7 @@ async function parseResponse(response: Response, parseAs: RequestConfig["parseAs
 export async function apiRequest<TResponse>(path: string, config: RequestConfig = {}): Promise<TResponse> {
   const url = toUrl(path, config.query);
   const headers = buildHeaders(config);
-  const method = config.method ?? "GET";
+  const method = config.method ?? "GET"; // GET by default if not specified
 
   const init: RequestInit = {
     method,
