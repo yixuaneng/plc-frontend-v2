@@ -25,11 +25,12 @@ import {
   Typography,
 } from "@mui/material";
 import { useMemo, useState, type FormEvent, type ReactElement } from "react";
+import { submitCareerApplication } from "../api";
 import Layout from "../components/layout/Layout";
 import PageSeo from "../components/seo/PageSeo";
 import { jobOpenings, type JobOpening } from "../data/siteContent";
 
-const emailTarget = "sales@plcautomat.com";
+const emailTarget = "plcautotest@gmail.com";
 
 const roleHighlights = [
   {
@@ -166,6 +167,7 @@ export default function Careers() {
   const [roleInterest, setRoleInterest] = useState("");
   const [message, setMessage] = useState("");
   const [cvFile, setCvFile] = useState<File | null>(null);
+  const [submitting, setSubmitting] = useState(false);
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: "success" | "error" }>({
     open: false,
     message: "",
@@ -176,7 +178,7 @@ export default function Careers() {
   const emailError = email.length > 0 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   const isFormInvalid = !name.trim() || !email.trim() || !roleInterest.trim() || emailError;
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     if (isFormInvalid) {
@@ -184,28 +186,37 @@ export default function Careers() {
       return;
     }
 
-    const subject = `Career Application - ${roleInterest.trim()}`;
-    const body = [
-      `Name: ${name.trim()}`,
-      `Email: ${email.trim()}`,
-      `Role of Interest: ${roleInterest.trim()}`,
-      "",
-      "Message:",
-      message.trim() || "I would like to submit my CV for future opportunities.",
-      "",
-      cvFile
-        ? `Selected CV file: ${cvFile.name} (please attach this file manually before sending).`
-        : "Please attach my CV to this application.",
-    ].join("\n");
+    try {
+      setSubmitting(true);
+      const response = await submitCareerApplication(
+        {
+          name: name.trim(),
+          email: email.trim(),
+          role_interest: roleInterest.trim(),
+          message: message.trim() || "I would like to submit my CV for future opportunities.",
+        },
+        cvFile ?? undefined
+      );
 
-    window.location.href = `mailto:${emailTarget}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    setSnackbar({
-      open: true,
-      message: cvFile
-        ? "Your email app is opening. Please attach the selected CV file before sending."
-        : "Your email app is opening. Please attach your CV before sending.",
-      severity: "success",
-    });
+      setSnackbar({
+        open: true,
+        message: response.message || `Your application has been sent directly to ${emailTarget}.`,
+        severity: "success",
+      });
+      setName("");
+      setEmail("");
+      setRoleInterest("");
+      setMessage("");
+      setCvFile(null);
+    } catch {
+      setSnackbar({
+        open: true,
+        message: "We could not submit your application right now. Please try again shortly.",
+        severity: "error",
+      });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -323,8 +334,7 @@ export default function Careers() {
                     Submit Your CV
                   </Typography>
                   <Typography sx={{ color: "text.secondary", mb: 2.5 }}>
-                    Fill in your details below. We&apos;ll open your email app with the application draft so you can send it
-                    straight to our team.
+                    Fill in your details below and we&apos;ll send your application directly to our team.
                   </Typography>
 
                   <Box component="form" noValidate onSubmit={handleSubmit}>
@@ -372,9 +382,9 @@ export default function Careers() {
                         size="large"
                         type="submit"
                         endIcon={<ArrowOutwardOutlined />}
-                        disabled={isFormInvalid}
+                        disabled={isFormInvalid || submitting}
                       >
-                        Submit via Email
+                        {submitting ? "Submitting..." : "Submit Application"}
                       </Button>
                     </Stack>
                   </Box>

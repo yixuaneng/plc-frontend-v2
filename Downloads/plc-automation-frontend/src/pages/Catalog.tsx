@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import {
   Alert,
   Box,
@@ -8,6 +9,7 @@ import {
   Chip,
   Container,
   Grid,
+  InputAdornment,
   MenuItem,
   Stack,
   TextField,
@@ -23,6 +25,24 @@ const statusColorMap: Record<string, "success" | "warning" | "error"> = {
   "In Stock": "success",
   Limited: "warning",
   Obsolete: "error",
+};
+
+const filterFieldSx = {
+  "& .MuiOutlinedInput-root": {
+    borderRadius: 2.5,
+    backgroundColor: "#F8FAFE",
+    transition: "all 0.2s ease",
+  },
+  "& .MuiOutlinedInput-root:hover": {
+    backgroundColor: "#FFFFFF",
+  },
+  "& .MuiOutlinedInput-root.Mui-focused": {
+    backgroundColor: "#FFFFFF",
+    boxShadow: "0 0 0 4px rgba(25, 118, 210, 0.08)",
+  },
+  "& .MuiInputLabel-root": {
+    fontWeight: 500,
+  },
 };
 
 type CatalogCardProduct = {
@@ -183,6 +203,7 @@ export default function Catalog() {
                       setManufacturer(event.target.value);
                       navigate("/catalog");
                     }}
+                    sx={filterFieldSx}
                   >
                     <MenuItem value="">Select a manufacturer</MenuItem>
                     {activeManufacturerOptions.map((option) => (
@@ -196,6 +217,7 @@ export default function Catalog() {
                     label="Availability"
                     value={availability}
                     onChange={(event) => setAvailability(event.target.value)}
+                    sx={filterFieldSx}
                   >
                     <MenuItem value="">Select availability</MenuItem>
                     {availabilityOptions.map((option) => (
@@ -212,6 +234,14 @@ export default function Catalog() {
                       setSearch(event.target.value);
                       navigate("/catalog");
                     }}
+                    InputProps={{
+                      startAdornment: (
+                        <InputAdornment position="start">
+                          <SearchRoundedIcon sx={{ color: "primary.main", fontSize: 20 }} />
+                        </InputAdornment>
+                      ),
+                    }}
+                    sx={filterFieldSx}
                   />
                   <Button
                     variant="text"

@@ -4,6 +4,7 @@ import AdminShell from "../components/admin/AdminShell";
 import About from "../pages/About";
 import Admin from "../pages/Admin";
 import Blog from "../pages/Blog";
+import BlogDescription from "../pages/BlogDescription";
 import Careers from "../pages/Careers";
 import Catalog from "../pages/Catalog";
 import Contact from "../pages/Contact";
@@ -45,6 +46,8 @@ const AppRoutes = () => {
       <Route path="/catalog" element={<Catalog />} />
       <Route path="/catalog/page/:pageNo" element={<Catalog />} />
       <Route path="/blog" element={<Blog />} />
+      <Route path="/blog/page/:pageNo" element={<Blog />} />
+      <Route path="/blog/description/:blogId" element={<BlogDescription />} />
       <Route path="/faq" element={<FAQ />} />
       <Route path="/contact" element={<Contact />} />
       <Route path="/careers" element={<Careers />} />

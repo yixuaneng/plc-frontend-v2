@@ -108,7 +108,7 @@ export interface PaginatedProductsResponse {
 
 export interface BlogSearchRequest {
   search?: string;
-  categories?: Category[];
+  categories?: Array<string | Category>;
 }
 
 export interface PaginatedBlogsResponse {
@@ -138,6 +138,13 @@ export interface JobApplicationPayload {
   country_code: string;
   phone: string;
   experience: string;
+}
+
+export interface CareerApplicationPayload {
+  name: string;
+  email: string;
+  role_interest: string;
+  message: string;
 }
 
 export interface ProductUpsertPayload {

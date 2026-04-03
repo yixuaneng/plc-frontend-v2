@@ -16,6 +16,10 @@ import type { FeatureItem } from "../data/siteContent";
 import logo3 from "../assets/logo3.jpg";
 import logo4 from "../assets/logo4.jpg";
 import logo6 from "../assets/logo6.jpg";
+import home_page_image_4 from "../assets/home_Page/home_page_image_4.jpg";
+import home_page_image_5 from "../assets/home_Page/home_page_image_5.jpg";
+import home_page_image_6 from "../assets/home_Page/home_page_image_6.jpg";
+import home_page_image_7 from "../assets/home_Page/home_page_image_7.jpg";
 
 const features: FeatureItem[] = [
   {
@@ -44,6 +48,10 @@ const heroSlides = [
   { name: "Home Page Hero 1", src: "/Home_Page_Hero_Image_1.jpg" },
   { name: "Home Page Hero 2", src: "/Home_Page_Hero_Image_2.jpg" },
   { name: "Home Page Hero 3", src: "/Home_Page_Hero_Image_3.jpg" },
+  { name: "Home Page Hero 4", src: home_page_image_4 },
+  { name: "Home Page Hero 5", src: home_page_image_5 },
+  { name: "Home Page Hero 6", src: home_page_image_6 },
+  { name: "Home Page Hero 7", src: home_page_image_7 },
 ];
 
 const manufacturerSlides = [

@@ -4,6 +4,7 @@ import type {
   BlogDetail,
   BlogListQuery,
   BlogSearchRequest,
+  CareerApplicationPayload,
   ContactInfo,
   Country,
   EnquiryPayload,
@@ -21,6 +22,15 @@ import type {
   QuotePayload,
   SemanticSearchQuery,
 } from "./types";
+
+function normalizeBlogSearchPayload(payload: BlogSearchRequest) {
+  return {
+    search: payload.search,
+    categories: payload.categories?.map((category) =>
+      typeof category === "string" ? category : category.name
+    ),
+  };
+}
 
 export function getHealth(options?: ApiRequestOptions) {
   return apiRequest<HealthResponse>("/health", {
@@ -121,7 +131,7 @@ export function getBlogs(payload: BlogSearchRequest, query?: BlogListQuery, opti
     ...options,
     method: "POST",
     query,
-    body: payload,
+    body: normalizeBlogSearchPayload(payload),
   });
 }
 
@@ -160,6 +170,20 @@ export function submitJobApplication(jobId: number, payload: JobApplicationPaylo
   formData.append("resume", resume);
 
   return apiRequest<MessageResponse>(`/jobs/${jobId}/application`, {
+    ...options,
+    method: "POST",
+    formData,
+  });
+}
+
+export function submitCareerApplication(payload: CareerApplicationPayload, cv?: File, options?: ApiRequestOptions) {
+  const formData = new FormData();
+  formData.append("payload", JSON.stringify(payload));
+  if (cv) {
+    formData.append("resume", cv);
+  }
+
+  return apiRequest<MessageResponse>("/jobs/0/application", {
     ...options,
     method: "POST",
     formData,
