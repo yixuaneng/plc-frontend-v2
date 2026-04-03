@@ -248,6 +248,7 @@ export interface ProductListQuery extends QueryParams {
   page?: number;
   per_page?: number;
   category?: string;
+  manufacturer?: string;
   search?: string;
 }
 

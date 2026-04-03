@@ -13,7 +13,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { Link as RouterLink, Navigate, useParams } from "react-router-dom";
+import { Link as RouterLink, Navigate, useNavigate, useParams } from "react-router-dom";
 import { getManufacturers, getProducts, type ProductPreview } from "../api";
 import Layout from "../components/layout/Layout";
 import PageSeo from "../components/seo/PageSeo";
@@ -33,24 +33,36 @@ type CatalogCardProduct = {
   description: string;
 };
 
+function normalizeText(value: string | null | undefined, fallback: string) {
+  const normalized = value?.trim();
+  return normalized && normalized.length > 0 ? normalized : fallback;
+}
+
 function toCatalogProducts(items: ProductPreview[]): CatalogCardProduct[] {
-  return items.map((product) => ({
-    name: product.name,
-    brand: product.manufacturer.name,
-    partNumber: product.part_number,
-    status: "In Stock",
-    description: `Manufacturer: ${product.manufacturer.name}`,
-  }));
+  return items.map((product, index) => {
+    const brand = normalizeText(product.manufacturer?.name, "Unknown manufacturer");
+    const partNumber = normalizeText(product.part_number, `N/A-${index + 1}`);
+    const name = normalizeText(product.name, `${brand} ${partNumber}`);
+
+    return {
+      name,
+      brand,
+      partNumber,
+      status: "In Stock",
+      description: `Manufacturer: ${brand}`,
+    };
+  });
 }
 
 export default function Catalog() {
+  const navigate = useNavigate();
   const { pageNo } = useParams();
   const currentPage = pageNo ? Number(pageNo) : 1;
   const [totalPages, setTotalPages] = useState(catalogProductPages.length);
   const [manufacturer, setManufacturer] = useState("");
   const [availability, setAvailability] = useState("");
   const [search, setSearch] = useState("");
-  const [apiProducts, setApiProducts] = useState<CatalogCardProduct[] | null>(null);
+  const [apiProducts, setApiProducts] = useState<CatalogCardProduct[]>([]);
   const [apiManufacturers, setApiManufacturers] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -59,7 +71,6 @@ export default function Catalog() {
     return <Navigate to="/catalog" replace />;
   }
 
-  const activeProducts = catalogProductPages[currentPage - 1];
   const allProducts = useMemo(() => catalogProductPages.flat(), []);
   const fallbackManufacturerOptions = useMemo(
     () => Array.from(new Set(allProducts.map((product) => product.brand))).sort(),
@@ -70,7 +81,6 @@ export default function Catalog() {
     [allProducts]
   );
 
-  // Fetch manufacturers once on mount
   useEffect(() => {
     let isMounted = true;
 
@@ -89,26 +99,30 @@ export default function Catalog() {
     };
   }, []);
 
-  // Fetch products when page or search changes
   useEffect(() => {
     let isMounted = true;
+    setApiProducts([]);
     setLoading(true);
     setLoadError(null);
 
     getProducts({
       page: currentPage,
       per_page: 30,
+      manufacturer: manufacturer || undefined,
       search: search.trim() || undefined,
     })
       .then((response) => {
         if (!isMounted) return;
-        setApiProducts(toCatalogProducts(response.product_previews));
+        const mappedProducts = toCatalogProducts(response.product_previews).filter((product) =>
+          manufacturer ? product.brand.trim().toLowerCase() === manufacturer.trim().toLowerCase() : true
+        );
+        setApiProducts(mappedProducts);
         setTotalPages(Math.max(1, Math.ceil(response.total / response.per_page)));
       })
       .catch(() => {
         if (!isMounted) return;
-        setApiProducts(null);
-        setLoadError("Unable to load live catalog. Showing local sample data.");
+        setApiProducts([]);
+        setLoadError("Unable to load live catalog.");
       })
       .finally(() => {
         if (!isMounted) return;
@@ -118,16 +132,14 @@ export default function Catalog() {
     return () => {
       isMounted = false;
     };
-  }, [currentPage, search]);
+  }, [currentPage, manufacturer, search]);
 
-  const products = apiProducts ?? activeProducts;
   const activeManufacturerOptions = apiManufacturers.length > 0 ? apiManufacturers : fallbackManufacturerOptions;
 
   const filteredProducts = useMemo(() => {
     const term = search.trim().toLowerCase();
 
-    return products.filter((product) => {
-      const matchesManufacturer = !manufacturer || product.brand === manufacturer;
+    return apiProducts.filter((product) => {
       const matchesAvailability = !availability || product.status === availability;
       const matchesSearch =
         !term ||
@@ -136,9 +148,9 @@ export default function Catalog() {
         product.partNumber.toLowerCase().includes(term) ||
         product.description.toLowerCase().includes(term);
 
-      return matchesManufacturer && matchesAvailability && matchesSearch;
+      return matchesAvailability && matchesSearch;
     });
-  }, [availability, manufacturer, products, search]);
+  }, [apiProducts, availability, search]);
 
   return (
     <Layout>
@@ -167,7 +179,10 @@ export default function Catalog() {
                     select
                     label="Manufacturer"
                     value={manufacturer}
-                    onChange={(event) => setManufacturer(event.target.value)}
+                    onChange={(event) => {
+                      setManufacturer(event.target.value);
+                      navigate("/catalog");
+                    }}
                   >
                     <MenuItem value="">Select a manufacturer</MenuItem>
                     {activeManufacturerOptions.map((option) => (
@@ -193,7 +208,10 @@ export default function Catalog() {
                     label="Search"
                     placeholder="Search parts"
                     value={search}
-                    onChange={(event) => setSearch(event.target.value)}
+                    onChange={(event) => {
+                      setSearch(event.target.value);
+                      navigate("/catalog");
+                    }}
                   />
                   <Button
                     variant="text"
@@ -201,6 +219,7 @@ export default function Catalog() {
                       setManufacturer("");
                       setAvailability("");
                       setSearch("");
+                      navigate("/catalog");
                     }}
                   >
                     Reset filters
@@ -220,7 +239,7 @@ export default function Catalog() {
               <Typography sx={{ color: "text.secondary", mb: 2 }}>Loading products...</Typography>
             ) : null}
 
-            {filteredProducts.length === 0 ? (
+            {!loading && filteredProducts.length === 0 ? (
               <Card>
                 <CardContent>
                   <Typography variant="h6" sx={{ mb: 1 }}>

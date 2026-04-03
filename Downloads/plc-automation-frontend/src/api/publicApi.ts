@@ -117,7 +117,7 @@ export function getCountries(options?: ApiRequestOptions) {
 }
 
 export function getBlogs(payload: BlogSearchRequest, query?: BlogListQuery, options?: ApiRequestOptions) {
-  return apiRequest<PaginatedBlogsResponse>("/blogs", {
+  return apiRequest<PaginatedBlogsResponse>("/blogs/", {
     ...options,
     method: "POST",
     query,
